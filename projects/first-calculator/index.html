@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="A live browser recreation of Kaden Suderman's first command-line calculator from around 2016." />
+    <title>Recreating My First Calculator | Kaden Suderman</title>
+    <link rel="stylesheet" href="../shared/project.css" />
+    <link rel="stylesheet" href="first-calculator.css" />
+    <script src="../shared/project.js" type="module"></script>
+    <script src="first-calculator.js" type="module"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#demo">Skip to calculator</a>
+    <header class="project-nav"><div class="shell project-nav-row"><a href="../../">← Kaden Suderman</a><span class="nav-project-name">First Calculator</span><a href="#method">How it works</a></div></header>
+
+    <main>
+      <section class="project-hero"><div class="shell">
+        <p class="eyebrow">Project 12</p>
+        <h1>Recreating My First Calculator</h1>
+        <p class="project-summary">I rebuilt the first coding project I remember: a command-line calculator from around 2016. The original source is gone, so this is an honest reconstruction of the idea rather than an exact restoration.</p>
+        <dl class="project-facts">
+          <div><dt>Original</dt><dd>Circa 2016</dd></div><div><dt>Rebuilt</dt><dd>2026</dd></div><div><dt>Original stack</dt><dd>Probably Java</dd></div><div><dt>Current stack</dt><dd>Vanilla JavaScript</dd></div>
+        </dl>
+      </div></section>
+
+      <section class="project-section alt" id="demo"><div class="shell">
+        <header class="section-heading"><p class="eyebrow">Live browser demo</p><h2>Type the math. Press Enter.</h2><p>The interaction is intentionally small and keyboard-first. Try an expression, use the arrow keys to revisit command history, or type <code>help</code>.</p></header>
+        <div class="terminal-window">
+          <div class="terminal-titlebar"><span class="terminal-icon" aria-hidden="true">C:\</span><h3>Command Prompt - calculator</h3><div class="window-controls" aria-hidden="true"><span>−</span><span>□</span><span>×</span></div></div>
+          <div class="terminal" data-calculator-terminal>
+            <div class="terminal-output" data-terminal-output aria-live="polite" aria-atomic="false"></div>
+            <form class="terminal-form" data-terminal-form autocomplete="off"><label class="prompt" for="expression">C:\Users\Kaden\calculator&gt;</label><input id="expression" name="expression" data-terminal-input inputmode="text" spellcheck="false" aria-describedby="terminal-hint" autofocus /></form>
+            <p class="sr-only" id="terminal-hint">Enter a math expression or a command. Type help to see available commands.</p>
+          </div>
+        </div>
+        <div class="calculator-examples" aria-label="Example calculator inputs"><span>Try:</span><button class="control-button" type="button" data-example="2 + 2">2 + 2</button><button class="control-button" type="button" data-example="12 / (2 + 1)">12 / (2 + 1)</button><button class="control-button" type="button" data-example="-4.5 * 3">-4.5 * 3</button><button class="control-button" type="button" data-example="help">help</button></div>
+      </div></section>
+
+      <section class="project-section" id="method"><div class="shell">
+        <header class="section-heading"><p class="eyebrow">Implementation</p><h2>A real parser behind a deliberately simple interface.</h2><p>I wanted the recreation to stay as small as the project I remembered while still handling input safely and predictably.</p></header>
+        <ol class="workflow"><li><strong>Read the line</strong><span>The form accepts an expression or one of four terminal commands.</span></li><li><strong>Parse the expression</strong><span>A recursive-descent parser handles precedence, unary signs, decimals, and parentheses.</span></li><li><strong>Calculate safely</strong><span>The demo never passes user input to JavaScript <code>eval</code>.</span></li><li><strong>Print the result</strong><span>Results, useful errors, and command history stay inside the terminal.</span></li></ol>
+      </div></section>
+
+      <section class="project-section alt"><div class="shell">
+        <header class="section-heading"><p class="eyebrow">What I remember</p><h2>The origin story, with the uncertainty left in.</h2></header>
+        <div class="notes-grid"><article class="note-card"><h3>The project</h3><p>A command-prompt calculator with basic instructions, typed input, and real arithmetic output.</p></article><article class="note-card"><h3>The language</h3><p>Probably Java. I was playing a lot of Minecraft and wanted to learn enough programming to make mods.</p></article><article class="note-card"><h3>The missing source</h3><p>I no longer have the original code or a screenshot. This page recreates the behavior I remember without pretending the details are documented.</p></article></div>
+      </div></section>
+    </main>
+    <footer class="project-footer"><div class="shell project-footer-row"><p>© <span data-current-year></span> Kaden Suderman</p><a href="../../#work">Back to selected work</a></div></footer>
+  </body>
+</html>

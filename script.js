@@ -41,6 +41,8 @@ document.querySelectorAll("[data-comparison]").forEach((comparison) => {
 const carousel = document.querySelector("[data-carousel]");
 const carouselTrack = carousel?.querySelector("[data-carousel-track]");
 const projectOrder = [
+  "project-first-calculator-title",
+  "project-qwen-title",
   "project-blink-title",
   "project-hey-computer-title",
   "project-cleansort-title",
@@ -64,6 +66,8 @@ const dotsContainer = document.querySelector("[data-carousel-dots]");
 let activeSlide = 0;
 let visualSlide = 1;
 let isCarouselAnimating = false;
+let queuedCarouselSteps = 0;
+let carouselTransitionFallback;
 
 let firstClone;
 let lastClone;
@@ -104,27 +108,59 @@ function updateCarousel(index) {
 function positionCarousel(animate = true) {
   if (!carouselTrack || !slides.length) return;
   const viewport = carouselTrack.parentElement?.clientWidth || carouselTrack.clientWidth;
-  const slideWidth = slides[0].getBoundingClientRect().width;
+  const slideWidth = slides[0].offsetWidth;
   const gap = Number.parseFloat(getComputedStyle(carouselTrack).columnGap) || 0;
   const offset = (viewport - slideWidth) / 2 - visualSlide * (slideWidth + gap);
   carouselTrack.style.transition = animate && !reduceMotion.matches ? "" : "none";
   carouselTrack.style.transform = `translate3d(${offset}px, 0, 0)`;
 }
 
-function goToSlide(index) {
-  if (!carouselTrack || !slides.length || isCarouselAnimating) return;
-  const normalized = (index + slides.length) % slides.length;
-  const delta = index > activeSlide ? 1 : index < activeSlide ? -1 : 0;
-  if (Math.abs(index - activeSlide) > 1) {
-    activeSlide = normalized;
-    visualSlide = activeSlide + 1;
-  } else {
-    activeSlide = normalized;
-    visualSlide += delta;
+function finishCarouselMove() {
+  window.clearTimeout(carouselTransitionFallback);
+  if (visualSlide === 0) {
+    visualSlide = slides.length;
+    positionCarousel(false);
+  } else if (visualSlide === slides.length + 1) {
+    visualSlide = 1;
+    positionCarousel(false);
   }
+  isCarouselAnimating = false;
+
+  if (queuedCarouselSteps !== 0) {
+    const direction = Math.sign(queuedCarouselSteps);
+    queuedCarouselSteps -= direction;
+    moveCarousel(direction);
+  }
+}
+
+function moveCarousel(direction) {
+  if (!carouselTrack || slides.length < 2 || direction === 0) return;
+  if (isCarouselAnimating) {
+    queuedCarouselSteps = Math.max(-slides.length, Math.min(slides.length, queuedCarouselSteps + direction));
+    return;
+  }
+
+  activeSlide = (activeSlide + direction + slides.length) % slides.length;
+  visualSlide += direction;
   updateCarousel(activeSlide);
+  isCarouselAnimating = !reduceMotion.matches;
   positionCarousel(true);
-  isCarouselAnimating = !reduceMotion.matches && delta !== 0;
+
+  if (!isCarouselAnimating) {
+    finishCarouselMove();
+    return;
+  }
+  carouselTransitionFallback = window.setTimeout(finishCarouselMove, 800);
+}
+
+function goToSlide(index) {
+  if (!carouselTrack || !slides.length || isCarouselAnimating || index === activeSlide) return;
+  activeSlide = Math.max(0, Math.min(index, slides.length - 1));
+  visualSlide = activeSlide + 1;
+  updateCarousel(activeSlide);
+  isCarouselAnimating = !reduceMotion.matches;
+  positionCarousel(true);
+  if (isCarouselAnimating) carouselTransitionFallback = window.setTimeout(finishCarouselMove, 800);
 }
 
 if (dotsContainer && slides.length) {
@@ -133,42 +169,28 @@ if (dotsContainer && slides.length) {
     const title = slide.querySelector("h3")?.textContent || `Project ${index + 1}`;
     dot.type = "button";
     dot.setAttribute("aria-label", `Show ${title}`);
-    dot.addEventListener("click", () => {
-      if (index === activeSlide || isCarouselAnimating) return;
-      activeSlide = index;
-      visualSlide = index + 1;
-      updateCarousel(index);
-      positionCarousel(true);
-      isCarouselAnimating = !reduceMotion.matches;
-    });
+    dot.addEventListener("click", () => goToSlide(index));
     dotsContainer.append(dot);
   });
 }
 
-previousButton?.addEventListener("click", () => goToSlide(activeSlide - 1));
-nextButton?.addEventListener("click", () => goToSlide(activeSlide + 1));
+previousButton?.addEventListener("click", () => moveCarousel(-1));
+nextButton?.addEventListener("click", () => moveCarousel(1));
 
 carouselTrack?.addEventListener("keydown", (event) => {
   if (event.key === "ArrowLeft") {
     event.preventDefault();
-    goToSlide(activeSlide - 1);
+    moveCarousel(-1);
   }
   if (event.key === "ArrowRight") {
     event.preventDefault();
-    goToSlide(activeSlide + 1);
+    moveCarousel(1);
   }
 });
 
 carouselTrack?.addEventListener("transitionend", (event) => {
-  if (event.propertyName !== "transform") return;
-  isCarouselAnimating = false;
-  if (visualSlide === 0) {
-    visualSlide = slides.length;
-    positionCarousel(false);
-  } else if (visualSlide === slides.length + 1) {
-    visualSlide = 1;
-    positionCarousel(false);
-  }
+  if (event.target !== carouselTrack || event.propertyName !== "transform") return;
+  finishCarouselMove();
 });
 
 window.addEventListener("resize", () => positionCarousel(false));
